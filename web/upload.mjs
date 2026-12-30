@@ -1,3 +1,4 @@
+import { extract, wordsFromOCR, confirmOrders } from '../core/extract.mjs';
 // Never post raw OCR text or file bytes. Bounding boxes are normalized to each page.
 export async function parseUpload(file, notify) {
   if (file.size > 5 * 1024 * 1024) throw Error('too large');
@@ -11,13 +12,14 @@ export async function parseUpload(file, notify) {
     maxImageSize: 12000000,
     enableXfa: false,
   }).promise;
-  const pages = [];
+  const pages = [],
+    input = [];
   let worker;
   const result = {
     file,
     pages,
     po: '',
-    unit: 'USD',
+    unit: '',
     amount: '',
     mode: 'PDF text · check the extracted fields',
   };
@@ -53,46 +55,15 @@ export async function parseUpload(file, notify) {
           workerBlobURL: false,
         });
         const { data } = await worker.recognize(canvas, {}, { blocks: true });
-        runs = (data.blocks || [])
-          .flatMap((block) => block.paragraphs.flatMap((p) => p.lines.flatMap((l) => l.words)))
-          .map(({ text: t, bbox: b }) => ({ t, x: b.x0, y: b.y0, w: b.x1 - b.x0, h: b.y1 - b.y0 }));
+        runs = wordsFromOCR(data);
+        await confirmOrders(runs, worker, canvas, canvas.width, canvas.height);
         result.mode = 'English OCR · verify every field';
       }
-      // Match monetary tokens by baseline geometry rather than OCR reading order.
-      // This still requires human confirmation for multi-column and multi-total PDFs.
-      const anchors = runs.filter((r) => /\b(total|balance|amount due)\b/i.test(r.t));
-      let best = Infinity;
-      for (const r of runs) {
-        const t = r.t.trim();
-        const ref = t.match(/\bPO[- ]?(1088|1214|1307|1430)\b/i);
-        if (ref) result.po = 'PO-' + ref[1];
-        if (/EUR|€/.test(t)) result.unit = 'EUR';
-
-        const match = t.match(/(?:^|[$€\s])(\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\b/);
-        const score = match
-          ? Math.min(
-              ...anchors
-                .filter((a) => a.x <= r.x + r.w)
-                .map((a) => Math.abs(a.y + a.h / 2 - (r.y + r.h / 2)) / Math.max(1, a.h, r.h)),
-            )
-          : Infinity;
-        const value = score < 1.4;
-        if (value && score <= best) {
-          result.amount = match[0].replace(/[^\d.]/g, '');
-          best = score;
-        }
-        if (ref || value)
-          boxes.push({
-            label: t,
-            step: ref ? 1 : 3,
-            x: (r.x / view.width) * 100,
-            y: (r.y / view.height) * 100,
-            w: (r.w / view.width) * 100,
-            h: (r.h / view.height) * 100,
-          });
-      }
+      input.push({ runs, width: view.width, height: view.height });
     }
-    return result;
+    const { locations, ...fields } = extract(input);
+    pages.forEach((page, index) => (page.boxes = locations[index]));
+    return { ...result, ...fields };
   } finally {
     if (worker) await worker.terminate();
     await documentPDF.destroy();

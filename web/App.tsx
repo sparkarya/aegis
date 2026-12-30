@@ -47,8 +47,10 @@ import { cases, PO } from '../core/invoices.mjs';
 import { clauses } from '../core/intelligence.mjs';
 import { tools } from '../core/recovery.mjs';
 import { faults } from '../core/service.mjs';
+import scans from '../core/ocr-results.json';
 import report from '../core/results.json';
 import { paper, pdf } from './paper.mjs';
+import Race from './Race';
 import { parseUpload } from './upload.mjs';
 
 const currency = (n: number, u = 'USD') =>
@@ -56,8 +58,9 @@ const currency = (n: number, u = 'USD') =>
 const pct = (n: number) => +(n * 100).toFixed(1) + '%';
 const src = 'https://github.com/sparkarya/aegis';
 const labels = ['Invoice', 'Contract', 'Purchase order'];
-const pages = ['Workspace', 'Recovery lab', 'Evaluation'];
-const navIcons = [PanelLeft, GitBranch, Activity];
+const pages = ['Workspace', 'Recovery lab', 'Evaluation', 'Retry race'];
+const navIcons = [PanelLeft, GitBranch, Activity, Zap];
+const routes = ['', '#recovery', '#evaluation', '#race'];
 function save(name: string, content: string, mime = 'application/json') {
   const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const link = document.createElement('a');
@@ -519,6 +522,10 @@ function Lab({ s, run, busy, open, restart, tab }: any) {
             {s.inv.id} · {currency(s.check.delta || 0)}
           </h3>
           <p>Simulate a credit in the sandbox ERP. Lose the response and decide what to do next.</p>
+          <button className="border" onClick={() => tab(3)}>
+            <Zap />
+            Test a late request
+          </button>
           {ready || waiting || (done && s.fault) ? (
             <>
               <label>
@@ -869,13 +876,86 @@ function Eval() {
           <details>
             <summary>Assumptions and failure modes</summary>
             <p>
-              Fixed order reads the first useful affordable source. Adaptive search maximizes the number
-              of resolvable histories, then minimizes lookup cost assuming equal weights. Both use the
-              same verifier. Unsafe means an incorrect posting count or edit under the simulated truth.
-              Each grid point has equal weight. A delayed or false receipt can invalidate the model. No
-              customer operations were measured.
+              Fixed order reads the first useful affordable source. Adaptive search maximizes the
+              number of resolvable histories, then minimizes lookup cost assuming equal weights. Both
+              use the same verifier. Unsafe means an incorrect posting count or edit under the
+              simulated truth. Each grid point has equal weight. A delayed or false receipt can
+              invalidate the model. Explore a delayed delivery in Retry race. No customer operations
+              were measured.
             </p>
           </details>
+        </div>
+
+        <div className="panelhead">
+          <h2>
+            <ScanLine />
+            Scan quality
+          </h2>
+          <a href={src + '/blob/main/scripts/ocr-bench.mjs'} className="border">
+            View OCR test
+          </a>
+        </div>
+        <div className="pad scans">
+          <p>
+            One sample PDF and four synthetic invoices at four resolutions each. A complete match
+            requires the purchase order, currency and total to agree with the fixture.
+          </p>
+          <div className="scanmetrics">
+            <div>
+              <b>
+                {scans.summary.singleExact} / {scans.rows.length}
+              </b>
+              Single read
+            </div>
+            <div>
+              <b>
+                {scans.summary.exact} / {scans.rows.length}
+              </b>
+              With order recheck
+            </div>
+            <div>
+              <b>{scans.summary.held}</b>Needs input
+            </div>
+            <div>
+              <b>{scans.summary.wrong}</b>Wrong fields proposed*
+            </div>
+          </div>
+          <p>
+            Low-confidence order numbers get a second OCR pass on just the reference. Both passes use
+            the same model and can repeat an error. The expected clause appeared in the suggestions on{' '}
+            {scans.summary.clauseHits} of {scans.rows.length} scans.
+          </p>
+          <details>
+            <summary>Inspect all {scans.rows.length} scans</summary>
+            <div className="tablewrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Source</th>
+                    <th>Resolution</th>
+                    <th>Single</th>
+                    <th>Recheck</th>
+                    <th>Recognized fields</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {scans.rows.map((row, n) => (
+                    <tr key={n}>
+                      <td>{row.title}</td>
+                      <td>{row.variant}</td>
+                      <td>{row.singleStatus}</td>
+                      <td>{row.status}</td>
+                      <td>{row.actual.map((v) => v || '—').join(' · ')}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+          <p>
+            *Counts scans with any incorrect, nonblank proposal. Saved local OCR results. The benchmark
+            button reruns the recovery model only. All imports require review.
+          </p>
         </div>
       </section>
       <section className="panel">
@@ -913,8 +993,8 @@ function Importer({ start }: any) {
   const [file, f] = useState<any>(null),
     [message, msg] = useState(''),
     [amt, a] = useState(''),
-    [po, p] = useState('PO-1088'),
-    [unit, u] = useState('USD');
+    [po, p] = useState(''),
+    [unit, u] = useState('');
   const [scanning, busy] = useState(false);
   async function sample() {
     try {
@@ -933,7 +1013,7 @@ function Importer({ start }: any) {
     try {
       const result = await parseUpload(input, msg);
       f(result);
-      p(result.po || 'PO-1088');
+      p(result.po);
       a(result.amount || '');
       u(result.unit);
       msg(result.mode);
@@ -946,8 +1026,8 @@ function Importer({ start }: any) {
   return (
     <div className="pad">
       <p>
-        Use a synthetic invoice. The PDF stays in this tab. Only the confirmed total, currency and sample
-        PO go to the sandbox. Imports cannot authorize credits.
+        Use a synthetic invoice. The PDF stays in this tab. Only the confirmed total, currency and
+        sample PO go to the sandbox. Imports cannot authorize credits.
       </p>
       <button className="border wide" disabled={scanning} onClick={sample}>
         <ScanLine /> Try a sample scan
@@ -962,9 +1042,29 @@ function Importer({ start }: any) {
       <p role="status">{message}</p>
       {file && (
         <>
+          {file.reasons.length > 0 && (
+            <p className="negative">Check the source before continuing. {file.reasons.join(' / ')}</p>
+          )}
+          {file.candidates.length > 0 && (
+            <details className="scanhints" open>
+              <summary>Suggested clauses · local model</summary>
+              {file.candidates.map((hint: any, n: number) => (
+                <div key={n}>
+                  <b>
+                    {hint.clause.id} {hint.clause.title}
+                  </b>
+                  <div>
+                    Page {hint.page} · “{hint.source}”
+                  </div>
+                  <small>{hint.clause.body}</small>
+                </div>
+              ))}
+            </details>
+          )}
           <label>
             Purchase order to compare
             <select value={po} onChange={(e) => p(e.target.value)}>
+              <option value="">Choose an order</option>
               {PO.map((v) => (
                 <option key={v[0]} value={v[0]}>
                   {v[0]} · {v[1]}
@@ -979,17 +1079,18 @@ function Importer({ start }: any) {
           <label>
             Currency
             <select value={unit} onChange={(e) => u(e.target.value)}>
+              <option value="">Choose a currency</option>
               <option>USD</option>
               <option>EUR</option>
             </select>
           </label>
           <p>
-            Check the extracted fields before continuing. Unrecognized PO references default to PO-1088
-            for comparison.
+            Check each field against the PDF. Blank fields require manual input. The selected order
+            supplies the comparison vendor.
           </p>
           <button
             className="primary wide"
-            disabled={!/^\d{1,9}(\.\d{1,2})?$/.test(amt) || !Number(amt)}
+            disabled={!po || !unit || !/^\d{1,9}(\.\d{1,2})?$/.test(amt) || !Number(amt)}
             onClick={() => start({ po, cents: Math.round(Number(amt) * 100), unit }, file)}
           >
             Compare with order
@@ -1030,8 +1131,15 @@ export default function App() {
         },
         body: JSON.stringify({ op, rev: s?.rev, ...opts }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as {
+        token?: string;
+        state?: { inv: { id: string }; rev: number };
+        replayed?: boolean;
+        error?: string;
+      };
       if (!res.ok) throw Error(data.error || 'Unable to read the ledger');
+      if (!data.state?.inv?.id || !Number.isSafeInteger(data.state.rev))
+        throw Error('The ledger returned an incomplete record.');
       if (data.token) {
         token.current = data.token;
         sessionStorage.setItem('lab', data.token);
@@ -1042,7 +1150,8 @@ export default function App() {
       }
       set(data.state);
       open('');
-      if (op === 'export') save(data.state.inv.id + '-audit.json', JSON.stringify(data.state, null, 2));
+      if (op === 'export')
+        save(data.state.inv.id + '-audit.json', JSON.stringify(data.state, null, 2));
       if (data.replayed) note('Prior receipt returned. No second posting.');
       else if (op === 'apply' || (op === 'approve' && opts.fault === 'none'))
         note('Sandbox receipt saved. No money moved.');
@@ -1082,7 +1191,18 @@ export default function App() {
         target.scrollIntoView({ block: 'center', inline: 'nearest' });
     });
   };
+  useEffect(() => {
+    const sync = () => {
+      tab(Math.max(0, routes.indexOf(window.location.hash)));
+      open('');
+      window.scrollTo(0, 0);
+    };
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
   function nav(n: number) {
+    window.location.hash = routes[n];
     tab(n);
     open('');
     window.scrollTo(0, 0);
@@ -1104,6 +1224,8 @@ export default function App() {
       });
       if (!r.ok) throw Error();
       const ans = await r.json();
+      if (!ans || typeof ans !== 'object' || !('text' in ans) || typeof ans.text !== 'string')
+        throw Error('No model response');
       setBrief(ans.text);
     } catch {
       setBrief(
@@ -1153,7 +1275,8 @@ export default function App() {
             </button>
             <button
               className="person"
-              disabled={!s}
+              hidden={page === 3}
+              disabled={!s || page === 3}
               onClick={() => open('role')}
               aria-label="Demo roles"
             >
@@ -1181,240 +1304,249 @@ export default function App() {
             </button>
           </div>
         )}
-        {s && (
-          <>
-            <div className="titlebar">
-              <div className="titles">
-                <div className="eyebrow">
-                  <i />{' '}
-                  {page === 0
-                    ? 'ACCOUNTS PAYABLE'
-                    : page === 1
-                      ? 'EXECUTION CONTINUITY'
-                      : 'MODEL & RECOVERY'}{' '}
-                  <span>/</span> SANDBOX
-                </div>
-                <div className="row">
-                  <h1>{['Invoice review', 'Recovery lab', 'Evaluation'][page]}</h1>
-                  {page !== 2 && (
-                    <button className="switcher" onClick={() => open('queue')}>
-                      {inv.id}
-                      <ChevronDown />
-                    </button>
-                  )}
-                </div>
-              </div>
-              <div className="row actions">
-                {page === 0 ? (
-                  <>
-                    <button className="border" onClick={() => open('queue')}>
-                      <Inbox />
-                      Case queue <span>{cases.length}</span>
-                    </button>
-                    <button className="ink" onClick={() => open('import')}>
-                      <FileUp />
-                      Import PDF
-                    </button>
-                  </>
-                ) : page === 1 ? (
-                  <button className="border" onClick={() => nav(0)}>
-                    <FileText />
-                    Invoice review
-                  </button>
-                ) : (
-                  <a className="border" href={src + '/tree/main/tests'}>
-                    View tests
-                  </a>
-                )}
-              </div>
-            </div>
-            {page === 0 ? (
-              <div className="workspace">
-                <Sheet key={s.trace} {...{ s, doc, choose, step, goto: go, upload }} />
-                <Trace {...{ s, step, go, details: openDetails }} />
-                <Review {...{ s, open, run, lab: () => nav(1), busy }} />
-              </div>
-            ) : page === 1 ? (
-              <Lab
-                key={s.trace}
-                {...{
-                  s,
-                  run,
-                  busy,
-                  open,
-                  restart: () => start(c.eligible ? inv.id : cases[0].id, 'reviewer'),
-                  tab: nav,
-                }}
-              />
-            ) : (
-              <Eval />
-            )}
-            <footer>
-              <span className="row">
-                <ShieldCheck /> Sandbox ERP · Synthetic data only
-              </span>
-              <button className="row" onClick={() => open('audit')}>
-                Trace {s.trace.slice(0, 8)} <History />
-              </button>
-            </footer>
-            {modal && (
-              <Modal
-                title={
-                  (
-                    {
-                      role: 'Demo roles',
-                      import: 'Import invoice',
-                      queue: 'Case queue',
-                      audit: 'Audit trail',
-                      approve: 'Approve sandbox adjustment',
-                    } as any
-                  )[modal] || modal
-                }
-                close={() => open('')}
-              >
-                {modal === 'queue' ? (
-                  <div className="queue">
-                    <p>Each selection opens an isolated run.</p>
-                    {cases.map((i) => (
-                      <button key={i.id} onClick={() => start(i.id)}>
-                        <FileText />
-                        <div>
-                          <b>{i.vendor}</b>
-                          <small>
-                            {i.id} · {i.po}
-                          </small>
-                        </div>
-                        <strong>{currency(i.base + i.extra, i.unit)}</strong>
-                        <ChevronRight />
-                      </button>
-                    ))}
+        {page === 3 ? (
+          <Race save={save} nav={nav} />
+        ) : (
+          s && (
+            <>
+              <div className="titlebar">
+                <div className="titles">
+                  <div className="eyebrow">
+                    <i />{' '}
+                    {page === 0
+                      ? 'ACCOUNTS PAYABLE'
+                      : page === 1
+                        ? 'EXECUTION CONTINUITY'
+                        : 'MODEL & RECOVERY'}{' '}
+                    <span>/</span> SANDBOX
                   </div>
-                ) : modal === 'role' ? (
-                  <div className="pad">
-                    <p>
-                      Each demo identity opens a fresh sandbox. Changing role cannot grant access to an
-                      existing session.
-                    </p>
-                    <p>Routing tag · {s.routing}</p>
-                    {['reviewer', 'analyst'].map((role) => (
-                      <button
-                        className="border wide"
-                        key={role}
-                        onClick={() => start(inv.imported ? cases[0].id : inv.id, role)}
-                      >
-                        <UserRound />
-                        {role === 'reviewer'
-                          ? 'Finance reviewer · approve and export'
-                          : 'Junior analyst · review only'}
-                      </button>
-                    ))}
-                  </div>
-                ) : modal === 'import' ? (
-                  <Importer start={(o: any, f: any) => start('IMPORT', s.role, o, f)} />
-                ) : modal === 'audit' ? (
-                  <div className="pad">
-                    <code>{s.trace}</code>
-                    <p>
-                      {s.inv.id} · {s.role} · revision {s.rev}
-                    </p>
-                    {s.audit.map((e: any) => (
-                      <div className="event" key={e.rev}>
-                        <b>{e.kind}</b>
-                        <small>{new Date(e.at).toLocaleTimeString()}</small>
-                        {e.values && (
-                          <p>
-                            {Object.entries(e.values)
-                              .map((entry) => entry.join(' = '))
-                              .join(' · ')}
-                          </p>
-                        )}
-                        {e.posting && (
-                          <p>
-                            {e.posting} · {e.edit} · {currency(e.net)}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                    <details>
-                      <summary>Raw observations</summary>
-                      <pre>{JSON.stringify(s, null, 2)}</pre>
-                    </details>
-                    {review && (
-                      <button className="border wide" onClick={() => run('export')}>
-                        <Download />
-                        Export JSON
+                  <div className="row">
+                    <h1>{['Invoice review', 'Recovery lab', 'Evaluation', 'Retry race'][page]}</h1>
+                    {page !== 2 && (
+                      <button className="switcher" onClick={() => open('queue')}>
+                        {inv.id}
+                        <ChevronDown />
                       </button>
                     )}
                   </div>
-                ) : modal === 'approve' ? (
-                  <div className="pad">
-                    <p>
-                      Record one {currency(c.delta)} credit against {inv.id} in the sandbox. This run
-                      will close. To simulate a lost response instead, use Test recovery.
-                    </p>
-                    <button
-                      className="primary wide"
-                      disabled={busy}
-                      onClick={() => run('approve', { fault: 'none', request: crypto.randomUUID() })}
-                    >
-                      Confirm sandbox credit
+                </div>
+                <div className="row actions">
+                  {page === 0 ? (
+                    <>
+                      <button className="plain shortcut" onClick={() => nav(3)}>
+                        <Zap />
+                        Simulate a retry
+                      </button>
+                      <button className="border" onClick={() => open('queue')}>
+                        <Inbox />
+                        Case queue <span>{cases.length}</span>
+                      </button>
+                      <button className="ink" onClick={() => open('import')}>
+                        <FileUp />
+                        Import PDF
+                      </button>
+                    </>
+                  ) : page === 1 ? (
+                    <button className="border" onClick={() => nav(0)}>
+                      <FileText />
+                      Invoice review
                     </button>
-                  </div>
-                ) : modal === 'ERP query' ? (
-                  <div className="pad">
-                    <p>Fixed read-only lookup · {s.sqlMs} ms</p>
-                    <pre>{s.sql}</pre>
-                    <p>Bound parameter</p>
-                    <code>{inv.po}</code>
-                    <pre>{JSON.stringify(c.order, null, 2)}</pre>
-                  </div>
-                ) : modal === 'Clause routing' ? (
-                  <div className="pad">
-                    <h3>
-                      {c.model.label} · {pct(c.model.score)}
-                    </h3>
-                    <p>
-                      Naïve Bayes ranks four clause categories. This score is uncalibrated. The model
-                      cannot choose an amount or authorize a write.
-                    </p>
-                    <p>Matched terms · {c.model.words.join(', ') || 'None'}</p>
-                    <p>{c.clause?.body}</p>
-                    {typeof window !== 'undefined' &&
-                      ['localhost', '127.0.0.1'].includes(window.location.hostname) && (
-                        <>
-                          <button className="border wide" onClick={ask}>
-                            Ask local model
-                          </button>
-                          <p>{brief}</p>
-                        </>
+                  ) : (
+                    <a className="border" href={src + '/tree/main/tests'}>
+                      View tests
+                    </a>
+                  )}
+                </div>
+              </div>
+              {page === 0 ? (
+                <div className="workspace">
+                  <Sheet key={s.trace} {...{ s, doc, choose, step, goto: go, upload }} />
+                  <Trace {...{ s, step, go, details: openDetails }} />
+                  <Review {...{ s, open, run, lab: () => nav(1), busy }} />
+                </div>
+              ) : page === 1 ? (
+                <Lab
+                  key={s.trace}
+                  {...{
+                    s,
+                    run,
+                    busy,
+                    open,
+                    restart: () => start(c.eligible ? inv.id : cases[0].id, 'reviewer'),
+                    tab: nav,
+                  }}
+                />
+              ) : (
+                <Eval />
+              )}
+              <footer>
+                <span className="row">
+                  <ShieldCheck /> Sandbox ERP · Synthetic data only
+                </span>
+                <button className="row" onClick={() => open('audit')}>
+                  Trace {s.trace.slice(0, 8)} <History />
+                </button>
+              </footer>
+              {modal && (
+                <Modal
+                  title={
+                    (
+                      {
+                        role: 'Demo roles',
+                        import: 'Import invoice',
+                        queue: 'Case queue',
+                        audit: 'Audit trail',
+                        approve: 'Approve sandbox adjustment',
+                      } as any
+                    )[modal] || modal
+                  }
+                  close={() => open('')}
+                >
+                  {modal === 'queue' ? (
+                    <div className="queue">
+                      <p>Each selection opens an isolated run.</p>
+                      {cases.map((i) => (
+                        <button key={i.id} onClick={() => start(i.id)}>
+                          <FileText />
+                          <div>
+                            <b>{i.vendor}</b>
+                            <small>
+                              {i.id} · {i.po}
+                            </small>
+                          </div>
+                          <strong>{currency(i.base + i.extra, i.unit)}</strong>
+                          <ChevronRight />
+                        </button>
+                      ))}
+                    </div>
+                  ) : modal === 'role' ? (
+                    <div className="pad">
+                      <p>
+                        Each demo identity opens a fresh sandbox. Changing role cannot grant access to
+                        an existing session.
+                      </p>
+                      <p>Routing tag · {s.routing}</p>
+                      {['reviewer', 'analyst'].map((role) => (
+                        <button
+                          className="border wide"
+                          key={role}
+                          onClick={() => start(inv.imported ? cases[0].id : inv.id, role)}
+                        >
+                          <UserRound />
+                          {role === 'reviewer'
+                            ? 'Finance reviewer · approve and export'
+                            : 'Junior analyst · review only'}
+                        </button>
+                      ))}
+                    </div>
+                  ) : modal === 'import' ? (
+                    <Importer start={(o: any, f: any) => start('IMPORT', s.role, o, f)} />
+                  ) : modal === 'audit' ? (
+                    <div className="pad">
+                      <code>{s.trace}</code>
+                      <p>
+                        {s.inv.id} · {s.role} · revision {s.rev}
+                      </p>
+                      {s.audit.map((e: any) => (
+                        <div className="event" key={e.rev}>
+                          <b>{e.kind}</b>
+                          <small>{new Date(e.at).toLocaleTimeString()}</small>
+                          {e.values && (
+                            <p>
+                              {Object.entries(e.values)
+                                .map((entry) => entry.join(' = '))
+                                .join(' · ')}
+                            </p>
+                          )}
+                          {e.posting && (
+                            <p>
+                              {e.posting} · {e.edit} · {currency(e.net)}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                      <details>
+                        <summary>Raw observations</summary>
+                        <pre>{JSON.stringify(s, null, 2)}</pre>
+                      </details>
+                      {review && (
+                        <button className="border wide" onClick={() => run('export')}>
+                          <Download />
+                          Export JSON
+                        </button>
                       )}
-                  </div>
-                ) : modal === 'Calculation' ? (
-                  <div className="pad">
-                    <p>
-                      All calculations use integer minor units. A currency mismatch blocks subtraction.
-                    </p>
-                    <pre>
-                      {c.delta === null
-                        ? 'Blocked'
-                        : c.total + ' − ' + c.order.cents + ' = ' + c.delta + ' cents'}
-                    </pre>
-                  </div>
-                ) : (
-                  <div className="pad">
-                    <h3>{c.rule}</h3>
-                    <p>
-                      Check vendor, currency and settled invoice references first. Missing evidence,
-                      uncertain clauses or imported totals require manual review. Only a confirmed excess
-                      on an eligible fixture can be adjusted by a reviewer.
-                    </p>
-                  </div>
-                )}
-              </Modal>
-            )}
-          </>
+                    </div>
+                  ) : modal === 'approve' ? (
+                    <div className="pad">
+                      <p>
+                        Record one {currency(c.delta)} credit against {inv.id} in the sandbox. This run
+                        will close. To simulate a lost response instead, use Test recovery.
+                      </p>
+                      <button
+                        className="primary wide"
+                        disabled={busy}
+                        onClick={() => run('approve', { fault: 'none', request: crypto.randomUUID() })}
+                      >
+                        Confirm sandbox credit
+                      </button>
+                    </div>
+                  ) : modal === 'ERP query' ? (
+                    <div className="pad">
+                      <p>Fixed read-only lookup · {s.sqlMs} ms</p>
+                      <pre>{s.sql}</pre>
+                      <p>Bound parameter</p>
+                      <code>{inv.po}</code>
+                      <pre>{JSON.stringify(c.order, null, 2)}</pre>
+                    </div>
+                  ) : modal === 'Clause routing' ? (
+                    <div className="pad">
+                      <h3>
+                        {c.model.label} · {pct(c.model.score)}
+                      </h3>
+                      <p>
+                        Naïve Bayes ranks four clause categories. This score is uncalibrated. The model
+                        cannot choose an amount or authorize a write.
+                      </p>
+                      <p>Matched terms · {c.model.words.join(', ') || 'None'}</p>
+                      <p>{c.clause?.body}</p>
+                      {typeof window !== 'undefined' &&
+                        ['localhost', '127.0.0.1'].includes(window.location.hostname) && (
+                          <>
+                            <button className="border wide" onClick={ask}>
+                              Ask local model
+                            </button>
+                            <p>{brief}</p>
+                          </>
+                        )}
+                    </div>
+                  ) : modal === 'Calculation' ? (
+                    <div className="pad">
+                      <p>
+                        All calculations use integer minor units. A currency mismatch blocks
+                        subtraction.
+                      </p>
+                      <pre>
+                        {c.delta === null
+                          ? 'Blocked'
+                          : c.total + ' − ' + c.order.cents + ' = ' + c.delta + ' cents'}
+                      </pre>
+                    </div>
+                  ) : (
+                    <div className="pad">
+                      <h3>{c.rule}</h3>
+                      <p>
+                        Check vendor, currency and settled invoice references first. Missing evidence,
+                        uncertain clauses or imported totals require manual review. Only a confirmed
+                        excess on an eligible fixture can be adjusted by a reviewer.
+                      </p>
+                    </div>
+                  )}
+                </Modal>
+              )}
+            </>
+          )
         )}
-        {!s && !err && (
+        {page !== 3 && !s && !err && (
           <div className="loading" role="status">
             Opening the sandbox ledger…
           </div>

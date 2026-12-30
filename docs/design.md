@@ -25,6 +25,14 @@ flowchart TD
   L -->|Reviewer confirms| H
 ```
 
+## Before the register is final
+
+The [delivery experiment](race.md) tests the provider contract separately from the planner. The two processes share an approval table and a posting register in a single transactional database. The HTTP driver can delay a request before its write, race callers and stop a server between commit and reply. Browser simulations and executable tests use the same initial approval. Neither experiment sends a payment.
+
+## Local document processing
+
+The importer turns PDF text or Tesseract word boxes into rows, associates totals by alignment and cites the source of a clause suggestion. When a recognized order reference scores from 40 through 69, a second OCR pass reads its cropped word region. An identical reading may recover that candidate. Scores are heuristic, and repeated readings can be correlated. Conflicting amounts, unsupported orders and missing currency codes require user input. Only confirmed order, total and currency leave the browser. The register supplies a comparison vendor, so imports remain review-only.
+
 ## Decision model
 
 Three binary facts define eight possible histories. An observation filters that set. One action has a posting component and a human-edit component.
@@ -70,7 +78,7 @@ Use a stable request ID, such as a UUID. Fault names are `none`, `lost`, `drop`,
 ## Trust boundaries
 
 - Only the simulated provider can read the underlying posting effect. Demo settings choose the scenario. The planner sees the observations, budget and available sources. The fault selector is visible so a visitor can reproduce the result.
-- The simulator fences each attempt before returning a timeout. A real system needs provider-supported idempotency, finality or fencing. A delayed original request and a missing receipt cannot safely be treated as final absence.
+- The recovery lab fences each attempt before returning a timeout. A real system needs provider-supported idempotency, finality or fencing. A delayed original request and a missing receipt cannot safely be treated as final absence.
 - The posting effect and its audit event share one SQLite row. A remote side effect would break that atomicity. A connector would need a durable intent record, stable external keys, receipts and reconciliation after crashes.
 - The policy and attestation sources are fixture facts. Neither arbitrary missing dependencies nor dishonest witnesses are modeled. Reversals are compensating credits in a sandbox.
 - The approval path is restricted to known structured fixtures. The operator can try both roles with new isolated runs. A role selector and random run credentials are insufficient for a production identity system. Production adoption would require authentication, tenant isolation, revocation, abuse controls, retention limits and external audit protection.

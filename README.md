@@ -1,16 +1,31 @@
-# AEGIS · Invoice recovery lab
+# AEGIS · Can an invoice agent safely retry a $4,500 credit?
 
-[Open the live sandbox](https://aegis-veriledger.finitekoala65.chatgpt.site) · [Run the experiment](#reproduce-it) · [Inspect the verifier](core/verify.mjs) · [Read the design](docs/design.md)
+[Run the 30-second demo](https://aegis-veriledger.finitekoala65.chatgpt.site/#race) · [Review an invoice](https://aegis-veriledger.finitekoala65.chatgpt.site/) · [See the evaluations](https://aegis-veriledger.finitekoala65.chatgpt.site/#evaluation) · [Inspect the transaction](scripts/provider.mjs)
 
-An invoice exceeds its purchase order by **$4,500**. A reviewer approves a credit. The ERP records it, but the reply disappears. Should the agent retry? What if the approval was revoked or a person changed the invoice priority in the meantime?
+An invoice exceeds its purchase order by **$4,500**. A reviewer approves a credit. The first request times out and the posting register is empty. Should the agent retry?
 
-AEGIS lets you inspect the bill, inject a failure and see which records would settle the decision. Its planner can stop gathering evidence as soon as **all remaining histories agree on the correction**.
+**Try this first.** Open [Retry race](https://aegis-veriledger.finitekoala65.chatgpt.site/#race) and choose **Replay race**. A delayed original and a blind retry post **$9,000**. Reusing a key keeps the credit at $4,500. Now select **Amount changed**. When a mistaken $4,800 retry arrives first, the key preserves the wrong amount. A provider that checks the approved amount inside its transaction rejects that retry and accepts the original.
+
+## Evidence you can reproduce
+
+| Question | Result in this sandbox | Reproduce |
+| --- | --- | --- |
+| What if two servers accept the same operation? | 100 concurrent HTTP requests produced one credit, 99 replays and one receipt across two processes sharing SQLite. | [npm run drill](docs/race.md) |
+| What if the server exits after commit? | A fresh process returned the saved receipt. All 32 guarded schedules in the browser also matched the local SQL provider step by step. | [Fault driver](scripts/drill.mjs) |
+| What if the model misreads a scan? | On 17 synthetic scans, re-reading uncertain order numbers increased complete matches from 2 to 9. Eight cases needed manual input. | [npm run ocr](core/ocr-results.json) |
+| How much evidence is enough? | In 2,240 synthetic conditions, adaptive lookup resolved 80 more cases than fixed order using 292 fewer lookup units. | [npm run bench](#results-and-limits) |
+
+The site runs a **browser simulation** for the delivery race and a server-backed sandbox for invoice review. The separate HTTP drill starts real local processes. No customer records or external payments are involved.
+
+## After the credit arrives
+
+When the register is final, a second question remains. Should a recovered posting be kept or reversed, and does a later human edit depend on it? The planner stops gathering evidence when **all remaining histories agree on the correction**.
 
 ![A timed-out adjustment resolved with two reads and one preserved credit](docs/replay.svg)
 
 ## Try it in 90 seconds
 
-1. Open **INV-1048**. Select the highlighted surcharge, inspect the contract citation and open **View SQL**. The invoice is $42,500 and PO-1088 allows $38,000.
+1. Open **[INV-1048](https://aegis-veriledger.finitekoala65.chatgpt.site/)**. Select the highlighted surcharge, inspect the contract citation and open **View SQL**. The invoice is $42,500 and PO-1088 allows $38,000.
 2. Select **Test recovery** and leave **Reply lost after commit** selected. Choose **Approve & inject fault**. The simulated ERP and the reviewer now have different information.
 3. Read the posting register and the approval register. The plan keeps the original credit and the human priority edit. Two histories still fit the evidence. They agree, so the operator need not answer another question.
 4. Choose **Verify & apply plan** and **Retry same request**. Inspect **Audit trail**. The previous receipt returns without a second credit.
@@ -25,6 +40,7 @@ To test OCR, choose **Import PDF → Try a sample scan**. The [one-page fixture]
 | Document review | React and TypeScript, linked invoice, order and clause views, PDF.js and Tesseract.js. The six built-in cases use structured fixtures with a shared PDF and SVG layout. |
 | Model | A small supervised multinomial naïve Bayes classifier retrieves a clause by charge description. The evaluation includes abstentions. Optional local Ollama tool use is described below. |
 | Financial checks | Fixed parameterized SQL, integer minor units, vendor and currency checks, prior settlement reference and purchase-order ceiling. Imported amounts require manual review. |
+| Retry race | A virtual clock compares blind retries, a stable key and an atomic approval check. The [two-process drill](docs/race.md) exercises the last protocol independently. |
 | Recovery | Finite-horizon query planning, paired counterexamples for ambiguous cases and an independent transition checker. |
 | Writes | A per-run append-only ledger with a unique revision and a unique posting effect. Replays return the original receipt. |
 | Hosting | The public deployment uses a Worker and D1. The portable build here runs the same application components and service logic on Node and SQLite. |
@@ -36,6 +52,8 @@ Use Node.js 24 and Python 3.10 or later. The audit checker uses the Python stand
 ```sh
 npm ci --ignore-scripts
 npm test
+npm run drill
+npm run ocr
 npm run build
 node scripts/smoke.mjs
 npm start
@@ -73,7 +91,7 @@ Select **Evaluation → Run benchmark** or run `npm run bench`. The [checked-in 
 
 With the same verifier, adaptive search resolved **80 additional cases** and used **292 fewer lookup units** than the fixed order. Units are illustrative costs, not seconds or dollars. The adaptive method held 704 cases. The zero unsafe count depends on truthful, final observations and the modeled transitions.
 
-The separate clause-routing check matched **28 of 30** hand-written phrases. The router abstained on “urgent project uplift” and “billed twice”. This is a small developer-authored regression set. OCR quality, human acceptance, customer savings and performance on external invoices remain unmeasured.
+The separate clause-routing check matched **28 of 30** hand-written phrases. The router abstained on “urgent project uplift” and “billed twice”. This is a small developer-authored regression set. The [scan regression set](scripts/ocr-bench.mjs) uses one sample PDF and four rendered invoices at four resolutions each. Complete matches require the correct order, currency and total. No nonblank wrong field was observed in this run. The target clause appeared among the suggestions in 9 of 17 cases. All eight lower-resolution cases needed input. The two OCR passes use the same recognizer, so both can make the same mistake. This development set informed the implementation. Human acceptance, customer savings and performance on external invoices remain unmeasured.
 
 ## Scope
 

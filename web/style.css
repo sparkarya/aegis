@@ -1331,3 +1331,344 @@ th {
     flex-wrap: wrap;
   }
 }
+
+/* Delivery experiment */
+.racegrid,
+.racedetail {
+  display: grid;
+  grid-template-columns: minmax(270px, 26%) minmax(0, 1fr);
+  gap: 18px;
+}
+.racedetail {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 26%);
+  margin-top: 18px;
+  align-items: start;
+}
+.raceconfig,
+.racenote {
+  padding: 18px 20px;
+}
+.raceconfig p,
+.racenote p {
+  font-size: 14px;
+  color: var(--dim);
+  margin: 15px 0;
+}
+.raceoptions {
+  display: grid;
+  gap: 5px;
+}
+.raceoptions button {
+  border-radius: 6px;
+  justify-content: start;
+  text-align: left;
+  min-height: 35px;
+  border: 1px solid transparent;
+  padding: 5px 10px;
+  gap: 13px;
+}
+.raceends,
+.flightkey,
+.raceconfig b {
+  font: 500 12px var(--mono);
+}
+.raceends,
+.racedetail small {
+  color: var(--dim);
+}
+.raceoptions button[aria-pressed='true'] {
+  background: var(--peach);
+  color: var(--hot);
+  border-color: color-mix(in srgb, var(--hot) 24%, transparent);
+}
+.raceoptions button:hover {
+  background: var(--shade);
+}
+.raceconfig label {
+  display: block;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  font-size: 14px;
+  font-weight: 580;
+}
+.raceconfig b {
+  font-size: 15px;
+}
+.raceconfig input {
+  padding: 0;
+  margin: 13px 0 6px;
+  cursor: pointer;
+}
+.raceends,
+.flightkey {
+  display: flex;
+  justify-content: space-between;
+}
+.racestage {
+  display: flex;
+  flex-direction: column;
+}
+.flight {
+  flex: 1;
+  background: #112035;
+  color: #dae6f3;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.flight svg {
+  width: 100%;
+  max-height: 236px;
+  font: 500 14px var(--mono);
+}
+.flightkey {
+  align-items: center;
+  gap: 19px;
+  padding: 9px 26px 15px;
+}
+.flightkey span:before {
+  content: '';
+  display: inline-block;
+  width: 17px;
+  height: 3px;
+  margin-right: 7px;
+  vertical-align: middle;
+  background: #85d4fe;
+}
+.flightkey span + span:before {
+  background: #ff935c;
+}
+.flightkey b {
+  margin-left: auto;
+  color: #fff;
+}
+.ledgers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.ledgers > div {
+  padding: 20px 10%;
+  min-width: 0;
+}
+.ledgers > div + div {
+  border-left: 1px solid var(--line);
+}
+.ledgers > div:last-child {
+  background: linear-gradient(120deg, var(--card), var(--mint));
+}
+.ledgers h3,
+.ledgers span {
+  font-size: 14px;
+  font-weight: 580;
+}
+.ledgers strong {
+  display: block;
+  font-size: clamp(25px, 2.6vw, 40px);
+  font-weight: 640;
+  letter-spacing: -0.05em;
+}
+.racelog {
+  white-space: nowrap;
+}
+.racelog td,
+.racelog th {
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.racelog th {
+  font-weight: 540;
+}
+.racelog td:first-child {
+  font: 13px var(--mono);
+}
+.racelog tr {
+  cursor: pointer;
+}
+.racelog tr.selected {
+  background: var(--mint);
+  box-shadow: inset 3px 0 var(--green);
+}
+.racelog tr.future {
+  color: var(--dim);
+  background: var(--shade);
+}
+.racelog tbody tr:hover {
+  background: var(--metal);
+}
+.racelog button {
+  font-size: inherit;
+}
+.racenote a,
+.racenote button {
+  display: flex;
+  justify-content: start;
+  color: var(--blue);
+  margin-top: 14px;
+  font-size: 14px;
+  text-align: left;
+}
+@media (max-width: 1060px) {
+  .headrow {
+    gap: 23px;
+  }
+  nav {
+    gap: 17px;
+  }
+  .racedetail {
+    grid-template-columns: 1fr;
+  }
+  .ledgers > div {
+    padding: 15px;
+  }
+}
+@media (min-width: 761px) and (max-width: 925px) {
+  nav button svg {
+    display: none;
+  }
+  .headrow {
+    gap: 13px;
+  }
+  nav {
+    gap: 14px;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  .utils {
+    gap: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .headrow {
+    gap: 0;
+  }
+  .racegrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .raceconfig {
+    padding: 12px;
+  }
+  .raceinputs .panelhead {
+    display: none;
+  }
+  .raceoptions {
+    grid-template-columns: 1fr 1fr;
+  }
+  .raceoptions button {
+    font-size: 13px;
+    padding: 5px;
+    gap: 4px;
+    background: var(--shade);
+  }
+
+  .raceconfig p {
+    margin: 10px 0;
+  }
+  .raceconfig label {
+    padding-top: 10px;
+  }
+  .raceconfig input {
+    margin: 9px 0;
+  }
+  .ledgers > div {
+    padding: 12px 7px;
+  }
+  .ledgers strong {
+    font-size: clamp(20px, 5vw, 28px);
+  }
+  .ledgers h3,
+  .ledgers span,
+  .flightkey {
+    font-size: clamp(12px, 2.2vw, 14px);
+  }
+  .ledgers h3 {
+    min-height: 3em;
+  }
+  .flightkey {
+    padding: 6px 10px 10px;
+    gap: 12px;
+  }
+  .flightkey span:before {
+    width: 10px;
+    margin-right: 4px;
+  }
+  .flight svg {
+    font-size: 20px;
+  }
+  .racedetail {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 12px;
+    gap: 12px;
+  }
+  .racelog td,
+  .racelog th {
+    padding: 10px 9px;
+  }
+  nav {
+    gap: 4px;
+  }
+}
+@media (max-width: 495px) {
+  nav button svg {
+    display: none;
+  }
+  nav button {
+    font-size: clamp(11px, 3.2vw, 13px);
+  }
+}
+
+.person[hidden] {
+  display: none;
+}
+.scanhints {
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--shade);
+  overflow-wrap: anywhere;
+}
+.scanhints > div {
+  border-top: 1px solid var(--line);
+  margin-top: 9px;
+  padding-top: 9px;
+}
+.scanhints small {
+  color: var(--dim);
+  font-size: 13px;
+}
+.racelog th,
+.racelog td {
+  text-align: left;
+}
+.scanmetrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 24px 0 20px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.scanmetrics b {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  font-weight: 630;
+}
+.scans details {
+  margin: 18px 0;
+}
+.scans p:last-child {
+  font-size: 13px;
+  color: var(--dim);
+}
+@media (max-width: 920px) {
+  .shortcut {
+    display: none;
+  }
+  .scanmetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}

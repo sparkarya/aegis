@@ -1,0 +1,361 @@
+{
+  "summary": {
+    "exact": 9,
+    "held": 8,
+    "wrong": 0,
+    "singleExact": 2,
+    "clauseHits": 9
+  },
+  "rows": [
+    {
+      "title": "Sample PDF",
+      "variant": "Original",
+      "singleStatus": "exact",
+      "expected": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "actual": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "status": "exact",
+      "expectedRoute": "additions",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 1",
+      "variant": "Original",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "actual": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "status": "exact",
+      "expectedRoute": "additions",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 1",
+      "variant": "Half width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "actual": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "status": "exact",
+      "expectedRoute": "additions",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 1",
+      "variant": "Quarter width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "actual": [
+        "",
+        "USD",
+        "42500.00"
+      ],
+      "status": "held",
+      "expectedRoute": "additions",
+      "matched": false,
+      "notes": [
+        "Order · missing"
+      ]
+    },
+    {
+      "title": "Fixture 1",
+      "variant": "Low resolution",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1088",
+        "USD",
+        "42500.00"
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "additions",
+      "matched": false,
+      "notes": [
+        "Order · missing",
+        "Total · missing",
+        "Currency · missing"
+      ]
+    },
+    {
+      "title": "Fixture 2",
+      "variant": "Original",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1214",
+        "USD",
+        "18500.75"
+      ],
+      "actual": [
+        "PO-1214",
+        "USD",
+        "18500.75"
+      ],
+      "status": "exact",
+      "expectedRoute": "base",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 2",
+      "variant": "Half width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1214",
+        "USD",
+        "18500.75"
+      ],
+      "actual": [
+        "PO-1214",
+        "USD",
+        "18500.75"
+      ],
+      "status": "exact",
+      "expectedRoute": "base",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 2",
+      "variant": "Quarter width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1214",
+        "USD",
+        "18500.75"
+      ],
+      "actual": [
+        "",
+        "USD",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "base",
+      "matched": false,
+      "notes": [
+        "Order · missing",
+        "Total · missing"
+      ]
+    },
+    {
+      "title": "Fixture 2",
+      "variant": "Low resolution",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1214",
+        "USD",
+        "18500.75"
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "base",
+      "matched": false,
+      "notes": [
+        "Order · missing",
+        "Total · missing",
+        "Currency · missing"
+      ]
+    },
+    {
+      "title": "Fixture 3",
+      "variant": "Original",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1307",
+        "EUR",
+        "6600.90"
+      ],
+      "actual": [
+        "PO-1307",
+        "EUR",
+        "6600.90"
+      ],
+      "status": "exact",
+      "expectedRoute": "additions",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 3",
+      "variant": "Half width",
+      "singleStatus": "exact",
+      "expected": [
+        "PO-1307",
+        "EUR",
+        "6600.90"
+      ],
+      "actual": [
+        "PO-1307",
+        "EUR",
+        "6600.90"
+      ],
+      "status": "exact",
+      "expectedRoute": "additions",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 3",
+      "variant": "Quarter width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1307",
+        "EUR",
+        "6600.90"
+      ],
+      "actual": [
+        "",
+        "EUR",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "additions",
+      "matched": false,
+      "notes": [
+        "Order · missing",
+        "Total · uncertain reading"
+      ]
+    },
+    {
+      "title": "Fixture 3",
+      "variant": "Low resolution",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1307",
+        "EUR",
+        "6600.90"
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "additions",
+      "matched": false,
+      "notes": [
+        "Order · missing",
+        "Total · missing",
+        "Currency · missing"
+      ]
+    },
+    {
+      "title": "Fixture 4",
+      "variant": "Original",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1430",
+        "USD",
+        "9250.50"
+      ],
+      "actual": [
+        "PO-1430",
+        "USD",
+        "9250.50"
+      ],
+      "status": "exact",
+      "expectedRoute": "base",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 4",
+      "variant": "Half width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1430",
+        "USD",
+        "9250.50"
+      ],
+      "actual": [
+        "PO-1430",
+        "USD",
+        "9250.50"
+      ],
+      "status": "exact",
+      "expectedRoute": "base",
+      "matched": true,
+      "notes": []
+    },
+    {
+      "title": "Fixture 4",
+      "variant": "Quarter width",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1430",
+        "USD",
+        "9250.50"
+      ],
+      "actual": [
+        "",
+        "USD",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "base",
+      "matched": false,
+      "notes": [
+        "Order · uncertain reading",
+        "Total · missing"
+      ]
+    },
+    {
+      "title": "Fixture 4",
+      "variant": "Low resolution",
+      "singleStatus": "held",
+      "expected": [
+        "PO-1430",
+        "USD",
+        "9250.50"
+      ],
+      "actual": [
+        "",
+        "",
+        ""
+      ],
+      "status": "held",
+      "expectedRoute": "base",
+      "matched": false,
+      "notes": [
+        "Order · missing",
+        "Total · missing",
+        "Currency · missing"
+      ]
+    }
+  ]
+}
