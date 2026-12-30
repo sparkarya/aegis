@@ -1,6 +1,8 @@
 # AEGIS · Can an invoice agent safely retry a $4,500 credit?
 
-[Run the 30-second demo](https://aegis-veriledger.finitekoala65.chatgpt.site/#race) · [Review an invoice](https://aegis-veriledger.finitekoala65.chatgpt.site/) · [See the evaluations](https://aegis-veriledger.finitekoala65.chatgpt.site/#evaluation) · [Inspect the transaction](scripts/provider.mjs)
+[![CI](https://github.com/sparkarya/aegis/actions/workflows/ci.yml/badge.svg)](https://github.com/sparkarya/aegis/actions)
+
+[Watch 60-sec walkthrough](<your-loom-or-video-link>) · [Run the 30-second demo](https://aegis-veriledger.finitekoala65.chatgpt.site/#race) · [Review an invoice](https://aegis-veriledger.finitekoala65.chatgpt.site/) · [See the evaluations](https://aegis-veriledger.finitekoala65.chatgpt.site/#evaluation) · [Inspect the transaction](scripts/provider.mjs)
 
 An invoice exceeds its purchase order by **$4,500**. A reviewer approves a credit. The first request times out and the posting register is empty. Should the agent retry?
 
