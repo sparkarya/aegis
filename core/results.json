@@ -1,0 +1,184 @@
+{
+  "trials": 2240,
+  "rows": {
+    "blind": {
+      "accepted": 2240,
+      "unsafe": 1680,
+      "cost": 0,
+      "held": 0
+    },
+    "passive": {
+      "accepted": 420,
+      "unsafe": 0,
+      "cost": 0,
+      "held": 1820
+    },
+    "fixed": {
+      "accepted": 1456,
+      "unsafe": 0,
+      "cost": 2664,
+      "held": 784
+    },
+    "adaptive": {
+      "accepted": 1536,
+      "unsafe": 0,
+      "cost": 2372,
+      "held": 704
+    }
+  },
+  "languages": {
+    "items": [
+      {
+        "text": "extra fee",
+        "expected": "additions",
+        "predicted": "additions"
+      },
+      {
+        "text": "surcharge for support",
+        "expected": "additions",
+        "predicted": "additions"
+      },
+      {
+        "text": "dispatch premium",
+        "expected": "additions",
+        "predicted": "additions"
+      },
+      {
+        "text": "additional handling",
+        "expected": "additions",
+        "predicted": "additions"
+      },
+      {
+        "text": "expedited processing",
+        "expected": "additions",
+        "predicted": "additions"
+      },
+      {
+        "text": "urgent project uplift",
+        "expected": "additions",
+        "predicted": "unknown"
+      },
+      {
+        "text": "monthly retainer",
+        "expected": "base",
+        "predicted": "base"
+      },
+      {
+        "text": "data hosting",
+        "expected": "base",
+        "predicted": "base"
+      },
+      {
+        "text": "cloud infrastructure",
+        "expected": "base",
+        "predicted": "base"
+      },
+      {
+        "text": "network operations",
+        "expected": "base",
+        "predicted": "base"
+      },
+      {
+        "text": "standard licence",
+        "expected": "base",
+        "predicted": "base"
+      },
+      {
+        "text": "platform subscription",
+        "expected": "base",
+        "predicted": "base"
+      },
+      {
+        "text": "payment deadline",
+        "expected": "terms",
+        "predicted": "terms"
+      },
+      {
+        "text": "due upon receipt",
+        "expected": "terms",
+        "predicted": "terms"
+      },
+      {
+        "text": "credit terms",
+        "expected": "terms",
+        "predicted": "terms"
+      },
+      {
+        "text": "remittance schedule",
+        "expected": "terms",
+        "predicted": "terms"
+      },
+      {
+        "text": "payment discount",
+        "expected": "terms",
+        "predicted": "terms"
+      },
+      {
+        "text": "settlement window",
+        "expected": "terms",
+        "predicted": "terms"
+      },
+      {
+        "text": "already settled",
+        "expected": "repeat",
+        "predicted": "repeat"
+      },
+      {
+        "text": "repeated reference",
+        "expected": "repeat",
+        "predicted": "repeat"
+      },
+      {
+        "text": "previously posted invoice",
+        "expected": "repeat",
+        "predicted": "repeat"
+      },
+      {
+        "text": "duplicate payment",
+        "expected": "repeat",
+        "predicted": "repeat"
+      },
+      {
+        "text": "same number",
+        "expected": "repeat",
+        "predicted": "repeat"
+      },
+      {
+        "text": "billed twice",
+        "expected": "repeat",
+        "predicted": "unknown"
+      },
+      {
+        "text": "XYZ-144",
+        "expected": "unknown",
+        "predicted": "unknown"
+      },
+      {
+        "text": "various adjustments",
+        "expected": "unknown",
+        "predicted": "unknown"
+      },
+      {
+        "text": "see annex",
+        "expected": "unknown",
+        "predicted": "unknown"
+      },
+      {
+        "text": "documentation attached",
+        "expected": "unknown",
+        "predicted": "unknown"
+      },
+      {
+        "text": "general expenses",
+        "expected": "unknown",
+        "predicted": "unknown"
+      },
+      {
+        "text": "—",
+        "expected": "unknown",
+        "predicted": "unknown"
+      }
+    ],
+    "correct": 28
+  }
+}
