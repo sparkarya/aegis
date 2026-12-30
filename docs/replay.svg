@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 334" role="img" aria-labelledby="name desc">
+<title id="name">One credit, even when the reply is lost</title>
+<desc id="desc">The original 4500 dollar credit posts. AEGIS checks two sources and verifies that two remaining histories permit keeping that one credit.</desc>
+<defs>
+ <pattern id="dot" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#334054"/></pattern>
+ <style>text{font-family:Arial,sans-serif;fill:#f5f7fb}.m{font-family:monospace;font-size:14px;letter-spacing:1px;fill:#b1bfd4}.sm{fill:#bfcde1;font-size:17px}.head{font-size:20px;font-weight:600}.a{fill:#ff8554}.g{fill:#6ae0bd}</style>
+</defs>
+<rect width="1080" height="334" fill="#131c2b" rx="12"/>
+<rect width="1080" height="334" fill="url(#dot)" rx="12"/>
+<path d="M36 61 51 31h7L43 61zm12 0 12-23 12 23h-7l-5-10-5 10z" fill="white"/>
+<text x="83" y="57" font-size="24" font-weight="bold" letter-spacing="2">AEGIS</text>
+<text x="1044" y="54" text-anchor="end" class="m">RECOVERY LAB / INV-1048</text>
+<text x="36" y="118" font-weight="bold" font-size="36">The credit posted. The response never arrived.</text>
+<path d="M46 171H1035" stroke="#536078" stroke-width="2"/>
+<path d="M45 171H333" stroke="#ff8554" stroke-dasharray="6 7" stroke-width="3"/>
+<path d="M334 171H1036" stroke="#58d9b1" stroke-width="2"/>
+<g stroke-width="4" stroke="#131c2b"><circle cx="46" cy="171" r="10" fill="#ff8554"/><circle cx="334" cy="171" r="10" fill="#6ae0bd"/><circle cx="606" cy="171" r="10" fill="#6ae0bd"/><circle cx="885" cy="171" r="10" fill="#6ae0bd"/></g>
+<text x="36" y="210" class="m a">TIMEOUT</text><text x="36" y="242" class="head">$4,500 in doubt</text><text x="36" y="271" class="sm">8 possible histories</text>
+<text x="324" y="210" class="m g">RECEIPT</text><text x="324" y="242" class="head">Posting confirmed</text><text x="324" y="271" class="sm">4 possible histories</text>
+<text x="596" y="210" class="m g">APPROVAL</text><text x="596" y="242" class="head">Still valid</text><text x="596" y="271" class="sm">2 histories, 1 action</text>
+<text x="875" y="210" class="m g">VERIFIED</text><text x="875" y="242" class="head">Keep one credit</text><text x="875" y="271" class="sm">Preserve priority</text>
+</svg>
