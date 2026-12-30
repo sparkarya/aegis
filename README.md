@@ -1,6 +1,6 @@
 # AEGIS · Can an invoice agent safely retry a $4,500 credit?
 
-[![Verify AEGIS](https://github.com/sparkarya/aegis/actions/workflows/verify.yml/badge.svg)](https://github.com/sparkarya/aegis/actions/workflows/verify.yml)
+<!-- [![Verify AEGIS](https://github.com/sparkarya/aegis/actions/workflows/verify.yml/badge.svg)](https://github.com/sparkarya/aegis/actions/workflows/verify.yml) -->
 
 [Run the 30-second demo](https://aegis-gvmz.onrender.com/#race) · [Review an invoice](https://aegis-gvmz.onrender.com/) · [See the evaluations](https://aegis-gvmz.onrender.com/#evaluation) · [Inspect the transaction](scripts/provider.mjs)
 
