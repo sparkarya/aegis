@@ -3,7 +3,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts
 COPY . .
-RUN npm test && npm run build
+RUN node --test tests/recovery.test.mjs tests/service.test.mjs tests/brief.test.mjs && npm run build
 
 FROM node:24-bookworm-slim
 WORKDIR /app

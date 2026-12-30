@@ -31,7 +31,7 @@ To test OCR, choose **Import PDF → Try a sample scan**. The [one-page fixture]
 
 ## Reproduce it
 
-Use Node.js 24. The tests for the recovery engine and HTTP contract use only the Node standard library.
+Use Node.js 24 and Python 3.10 or later. The audit checker uses the Python standard library. The app itself runs on Node alone.
 
 ```sh
 npm ci --ignore-scripts
@@ -49,6 +49,16 @@ docker run --rm -p 127.0.0.1:8080:8080 -v aegis-data:/data aegis
 ```
 
 **Optional local LLM.** Run a tool-capable Ollama model on the same machine, then start the portable app with `OLLAMA_MODEL=qwen3 npm start` or set the environment variable to your installed model name. Under **Contract retrieval → Model**, choose **Ask local model**. The model can request one fixed clause and draft a review question. Unknown tools and unexpected arguments fail closed. This optional service is off on the public site. The model boundary tests use a test double.
+
+## Check a receipt outside the app
+
+After **Verify & apply plan**, choose **View invoice → Export audit JSON**. Use the downloaded file with the standalone [Python checker](scripts/check_audit.py).
+
+```sh
+python3 scripts/check_audit.py INV-1048-audit.json
+```
+
+It recalculates the amount with Decimal, replays evidence and budget consumption, checks the revision and verifies the final credit and priority across every compatible history. This tests internal consistency. An altered but internally consistent history requires independent source authentication to detect. The [cross-language tests](tests/audit.test.mjs) exercise all five faults and change the stored balance by one cent to verify rejection.
 
 ## Results and limits
 
